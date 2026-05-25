@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог - Автосалон{% endblock %}
+
+{% block content %}
+<h1 style="color: white; margin-bottom: 2rem; font-size: 2.5rem;">Каталог автомобилей</h1>
+
+<div class="search-filters">
+    <form method="get" action="{% url 'catalog' %}">
+        <div class="filters-grid">
+            <div>
+                <label>Поиск</label>
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Марка, модель, цвет...">
+            </div>
+            <div>
+                <label>Производитель</label>
+                <select name="manufacturer">
+                    <option value="">Все</option>
+                    {% for mfg in manufacturers %}
+                    <option value="{{ mfg.id }}" {% if manufacturer_filter == mfg.id|stringformat:"s" %}selected{% endif %}>
+                        {{ mfg.name }} ({{ mfg.car_count }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Цена от</label>
+                <input type="number" name="price_min" value="{{ price_min }}" placeholder="0">
+            </div>
+            <div>
+                <label>Цена до</label>
+                <input type="number" name="price_max" value="{{ price_max }}" placeholder="10000000">
+            </div>
+            <div>
+                <label>Сортировка</label>
+                <select name="sort">
+                    <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Новинки</option>
+                    <option value="price" {% if sort_by == 'price' %}selected{% endif %}>Цена: по возрастанию</option>
+                    <option value="-price" {% if sort_by == '-price' %}selected{% endif %}>Цена: по убыванию</option>
+                    <option value="year" {% if sort_by == 'year' %}selected{% endif %}>Год: старые</option>
+                    <option value="-year" {% if sort_by == '-year' %}selected{% endif %}>Год: новые</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn">Применить фильтры</button>
+        {% if search_query or manufacturer_filter or price_min or price_max %}
+        <a href="{% url 'catalog' %}" class="btn btn-secondary" style="margin-left: 1rem;">Сбросить</a>
+        {% endif %}
+    </form>
+</div>
+
+{% if cars %}
+    <div class="grid">
+        {% for car in cars %}
+        <a href="{% url 'car_detail' car.id %}" class="car-card">
+            {% if car.image %}
+            <img src="{{ car.image.url }}" alt="{{ car.manufacturer }} {{ car.model }}" class="car-card-image">
+            {% else %}
+            <div class="car-card-image">🚗</div>
+            {% endif %}
+            <div class="car-card-content">
+                <div class="car-card-title">{{ car.manufacturer }} {{ car.model }}</div>
+                <p><strong>Год:</strong> {{ car.year }}</p>
+                <p><strong>Цвет:</strong> {{ car.color }}</p>
+                <p><strong>Пробег:</strong> {{ car.mileage|floatformat:0 }} км</p>
+                <p><strong>Двигатель:</strong> {{ car.engine_volume }} л, {{ car.get_fuel_type_display }}</p>
+                <p><strong>КПП:</strong> {{ car.get_transmission_display }}</p>
+                <div class="car-card-price">{{ car.price|floatformat:0 }} ₽</div>
+                <span class="badge {% if car.status == 'available' %}badge-success{% elif car.status == 'reserved' %}badge-warning{% else %}badge-danger{% endif %}">
+                    {{ car.get_status_display }}
+                </span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    
+    {% if cars.has_other_pages %}
+    <div class="pagination">
+        {% if cars.has_previous %}
+        <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if manufacturer_filter %}&manufacturer={{ manufacturer_filter }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}&sort={{ sort_by }}">&laquo; Первая</a>
+        <a href="?page={{ cars.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if manufacturer_filter %}&manufacturer={{ manufacturer_filter }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}&sort={{ sort_by }}">Предыдущая</a>
+        {% endif %}
+        
+        <span class="current">
+            Страница {{ cars.number }} из {{ cars.paginator.num_pages }}
+        </span>
+        
+        {% if cars.has_next %}
+        <a href="?page={{ cars.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if manufacturer_filter %}&manufacturer={{ manufacturer_filter }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}&sort={{ sort_by }}">Следующая</a>
+        <a href="?page={{ cars.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if manufacturer_filter %}&manufacturer={{ manufacturer_filter }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}&sort={{ sort_by }}">Последняя &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+{% else %}
+    <div class="card">
+        <h2>Автомобили не найдены</h2>
+        <p>Попробуйте изменить параметры поиска или фильтры.</p>
+    </div>
+{% endif %}
+{% endblock %}

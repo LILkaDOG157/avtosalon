@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Статистика - Автосалон{% endblock %}
+
+{% block content %}
+<h1 style="color: white; margin-bottom: 2rem; font-size: 2.5rem;">Статистика автосалона</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>{{ total_cars }}</h3>
+        <p>Всего автомобилей</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+        <h3>{{ available_cars }}</h3>
+        <p>В наличии</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <h3>{{ sold_cars }}</h3>
+        <p>Продано</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+        <h3>{{ total_sales }}</h3>
+        <p>Всего продаж</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+        <h3>{{ total_revenue|floatformat:0 }} ₽</h3>
+        <p>Общая выручка</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333;">
+        <h3>{{ avg_sale_price|floatformat:0 }} ₽</h3>
+        <p>Средняя цена продажи</p>
+    </div>
+</div>
+
+{% if popular_manufacturers %}
+<div class="card">
+    <h2 style="margin-bottom: 1.5rem;">Популярные производители</h2>
+    <div style="display: grid; gap: 1rem;">
+        {% for mfg in popular_manufacturers %}
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+            <div>
+                <strong>{{ mfg.name }}</strong>
+                <p style="margin: 0; color: #666;">{{ mfg.country }}</p>
+            </div>
+            <div style="font-size: 1.5rem; font-weight: bold; color: #667eea;">
+                {{ mfg.sale_count }} продаж
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if recent_sales %}
+<div class="card">
+    <h2 style="margin-bottom: 1.5rem;">Последние продажи</h2>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #e0e0e0;">
+                <th style="padding: 1rem; text-align: left;">Автомобиль</th>
+                <th style="padding: 1rem; text-align: left;">Клиент</th>
+                <th style="padding: 1rem; text-align: left;">Цена</th>
+                <th style="padding: 1rem; text-align: left;">Дата</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sale in recent_sales %}
+            <tr style="border-bottom: 1px solid #f0f0f0;">
+                <td style="padding: 1rem;">{{ sale.car.manufacturer }} {{ sale.car.model }}</td>
+                <td style="padding: 1rem;">{{ sale.client.last_name }} {{ sale.client.first_name }}</td>
+                <td style="padding: 1rem;"><strong>{{ sale.sale_price|floatformat:0 }} ₽</strong></td>
+                <td style="padding: 1rem;">{{ sale.sale_date|date:"d.m.Y" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

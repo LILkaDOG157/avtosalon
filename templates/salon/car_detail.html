@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ car.manufacturer }} {{ car.model }} - Автосалон{% endblock %}
+
+{% block content %}
+<a href="{% url 'catalog' %}" class="btn btn-secondary" style="margin-bottom: 2rem;">← Назад к каталогу</a>
+
+<div class="card">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        {% if car.image %}
+        <img src="{{ car.image.url }}" alt="{{ car.manufacturer }} {{ car.model }}" style="width: 100%; border-radius: 15px;">
+        {% else %}
+        <div style="width: 100%; height: 400px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 5rem; color: white;">
+            🚗
+        </div>
+        {% endif %}
+        
+        <div>
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">{{ car.manufacturer }} {{ car.model }}</h1>
+            <div style="font-size: 2rem; color: #667eea; font-weight: bold; margin-bottom: 1rem;">
+                {{ car.price|floatformat:0 }} ₽
+            </div>
+            <span class="badge {% if car.status == 'available' %}badge-success{% elif car.status == 'reserved' %}badge-warning{% else %}badge-danger{% endif %}" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                {{ car.get_status_display }}
+            </span>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div>
+            <strong>Год выпуска:</strong>
+            <p>{{ car.year }}</p>
+        </div>
+        <div>
+            <strong>Цвет:</strong>
+            <p>{{ car.color }}</p>
+        </div>
+        <div>
+            <strong>Пробег:</strong>
+            <p>{{ car.mileage|floatformat:0 }} км</p>
+        </div>
+        <div>
+            <strong>Тип топлива:</strong>
+            <p>{{ car.get_fuel_type_display }}</p>
+        </div>
+        <div>
+            <strong>Коробка передач:</strong>
+            <p>{{ car.get_transmission_display }}</p>
+        </div>
+        <div>
+            <strong>Объем двигателя:</strong>
+            <p>{{ car.engine_volume }} л</p>
+        </div>
+        <div>
+            <strong>Дата добавления:</strong>
+            <p>{{ car.created_at|date:"d.m.Y H:i" }}</p>
+        </div>
+        <div>
+            <strong>Последнее обновление:</strong>
+            <p>{{ car.updated_at|date:"d.m.Y H:i" }}</p>
+        </div>
+    </div>
+    
+    {% if car.description %}
+    <div>
+        <strong>Описание:</strong>
+        <p style="margin-top: 0.5rem; line-height: 1.6;">{{ car.description }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Автосалон{% endblock %}
+
+{% block content %}
+<!-- Видео панель -->
+{% if videos %}
+<div class="card" style="margin-bottom: 3rem; padding: 0; overflow: hidden; border-radius: 15px;">
+    <div style="position: relative; width: 100%; padding-top: 56.25%; background: #000; border-radius: 15px; overflow: hidden;">
+        {% for video in videos %}
+        <video 
+            {% if forloop.first %}autoplay{% endif %}
+            muted 
+            loop 
+            playsinline
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; {% if not forloop.first %}display: none;{% endif %}"
+            id="video-{{ video.id }}"
+            data-video-index="{{ forloop.counter0 }}">
+            <source src="{{ video.video_file.url }}" type="video/mp4">
+            Ваш браузер не поддерживает видео.
+        </video>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Приветственный блок -->
+<div style="text-align: center; margin-bottom: 3rem;">
+    <h1 style="color: white; font-size: 3rem; margin-bottom: 1rem;">{{ site_settings.main_title }}</h1>
+    <p style="color: white; font-size: 1.3rem; opacity: 0.9;">{{ site_settings.main_subtitle }}</p>
+</div>
+
+<!-- Информация о салоне -->
+<div class="card" style="margin-bottom: 3rem;">
+    <h2 style="font-size: 2rem; margin-bottom: 1.5rem; color: #667eea;">{{ site_settings.about_title }}</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
+        <div>
+            <h3 style="color: #764ba2; margin-bottom: 1rem; font-size: 1.5rem;">📋 Наш ассортимент</h3>
+            <p style="line-height: 1.8; color: #555; white-space: pre-line;">
+                {{ site_settings.about_text_1|default:"У нас в наличии множество автомобилей от ведущих производителей." }}
+            </p>
+        </div>
+        
+        <div>
+            <h3 style="color: #764ba2; margin-bottom: 1rem; font-size: 1.5rem;">🏆 Производители</h3>
+            <p style="line-height: 1.8; color: #555; white-space: pre-line;">
+                {{ site_settings.about_text_2|default:"Представляем автомобили от ведущих мировых брендов." }}
+            </p>
+        </div>
+        
+        <div>
+            <h3 style="color: #764ba2; margin-bottom: 1rem; font-size: 1.5rem;">✨ Почему выбирают нас</h3>
+            <p style="line-height: 1.8; color: #555; white-space: pre-line;">
+                {{ site_settings.about_text_3|default:"✓ Гарантия качества" }}
+            </p>
+        </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'catalog' %}" class="btn" style="font-size: 1.2rem; padding: 1rem 2rem;">
+            Перейти в каталог
+        </a>
+    </div>
+</div>
+
+<!-- Лучшие предложения -->
+<div class="card">
+    <h2 style="font-size: 2rem; margin-bottom: 1.5rem; color: #667eea; text-align: center;">
+        ⭐ Лучшие предложения
+    </h2>
+    <p style="text-align: center; color: #666; margin-bottom: 2rem; font-size: 1.1rem;">
+        Рекомендуем обратить внимание на эти автомобили
+    </p>
+    
+    {% if best_cars %}
+        <div class="grid">
+            {% for car in best_cars %}
+            <a href="{% url 'car_detail' car.id %}" class="car-card">
+                {% if car.image %}
+                <img src="{{ car.image.url }}" alt="{{ car.manufacturer }} {{ car.model }}" class="car-card-image">
+                {% else %}
+                <div class="car-card-image">🚗</div>
+                {% endif %}
+                <div class="car-card-content">
+                    <div class="car-card-title">{{ car.manufacturer }} {{ car.model }}</div>
+                    <p><strong>Год:</strong> {{ car.year }}</p>
+                    <p><strong>Цвет:</strong> {{ car.color }}</p>
+                    <p><strong>Пробег:</strong> {{ car.mileage|floatformat:0 }} км</p>
+                    <p><strong>Двигатель:</strong> {{ car.engine_volume }} л, {{ car.get_fuel_type_display }}</p>
+                    <p><strong>КПП:</strong> {{ car.get_transmission_display }}</p>
+                    <div class="car-card-price">{{ car.price|floatformat:0 }} ₽</div>
+                    <span class="badge badge-success">
+                        {{ car.get_status_display }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'catalog' %}" class="btn btn-secondary">
+                Посмотреть все автомобили
+            </a>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 2rem;">
+            <p style="color: #666; font-size: 1.1rem;">Автомобили временно отсутствуют</p>
+            <p style="color: #999; margin-top: 0.5rem;">Скоро появятся новые предложения</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Контактная информация -->
+<div class="card" style="margin-top: 3rem;">
+    <h2 style="font-size: 2rem; margin-bottom: 1.5rem; color: #667eea; text-align: center;">
+        📞 Контакты
+    </h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; text-align: center;">
+        <div>
+            <h3 style="color: #764ba2; margin-bottom: 0.5rem;">Адрес</h3>
+            <p style="color: #555;">{{ site_settings.contact_address }}</p>
+        </div>
+        <div>
+            <h3 style="color: #764ba2; margin-bottom: 0.5rem;">Телефон</h3>
+            <p style="color: #555;">{{ site_settings.contact_phone }}</p>
+        </div>
+        <div>
+            <h3 style="color: #764ba2; margin-bottom: 0.5rem;">Email</h3>
+            <p style="color: #555;">{{ site_settings.contact_email }}</p>
+        </div>
+        <div>
+            <h3 style="color: #764ba2; margin-bottom: 0.5rem;">Режим работы</h3>
+            <p style="color: #555;">{{ site_settings.contact_hours }}</p>
+        </div>
+    </div>
+</div>
+
+{% if videos %}
+<script>
+// Автоматическое переключение между несколькими видео с бесконечным циклом
+document.addEventListener('DOMContentLoaded', function() {
+    const videoElements = Array.from(document.querySelectorAll('video[id^="video-"]'));
+    let currentVideoIndex = 0;
+    
+    if (videoElements.length > 1) {
+        // Функция для переключения на следующее видео
+        function playNextVideo() {
+            // Останавливаем и скрываем текущее видео
+            const currentVideo = videoElements[currentVideoIndex];
+            currentVideo.pause();
+            currentVideo.currentTime = 0;
+            currentVideo.style.display = 'none';
+            
+            // Переключаемся на следующее видео
+            currentVideoIndex = (currentVideoIndex + 1) % videoElements.length;
+            const nextVideo = videoElements[currentVideoIndex];
+            nextVideo.style.display = 'block';
+            nextVideo.currentTime = 0;
+            nextVideo.play();
+        }
+        
+        // Обработчик для каждого видео
+        videoElements.forEach((video) => {
+            // Когда видео закончится, переключаемся на следующее
+            video.addEventListener('ended', playNextVideo);
+            
+            // Обработка ошибок загрузки
+            video.addEventListener('error', function() {
+                console.error('Ошибка загрузки видео:', video.id);
+                // Переключаемся на следующее видео при ошибке
+                if (videoElements.length > 1) {
+                    playNextVideo();
+                }
+            });
+        });
+    } else if (videoElements.length === 1) {
+        // Если только одно видео, просто включаем автоповтор
+        const video = videoElements[0];
+        video.addEventListener('ended', function() {
+            video.currentTime = 0;
+            video.play();
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

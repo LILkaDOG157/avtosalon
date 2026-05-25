@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Клиенты - Автосалон{% endblock %}
+
+{% block content %}
+<h1 style="color: white; margin-bottom: 2rem; font-size: 2.5rem;">Клиенты</h1>
+
+<div class="search-filters">
+    <form method="get" action="{% url 'clients' %}">
+        <div style="display: flex; gap: 1rem; align-items: end;">
+            <div style="flex: 1;">
+                <label>Поиск</label>
+                <input type="text" name="search" value="{{ search_query }}" placeholder="Имя, фамилия, email, телефон...">
+            </div>
+            <button type="submit" class="btn">Найти</button>
+            {% if search_query %}
+            <a href="{% url 'clients' %}" class="btn btn-secondary">Сбросить</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% if clients %}
+    <div class="card">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid #e0e0e0;">
+                    <th style="padding: 1rem; text-align: left;">ФИО</th>
+                    <th style="padding: 1rem; text-align: left;">Email</th>
+                    <th style="padding: 1rem; text-align: left;">Телефон</th>
+                    <th style="padding: 1rem; text-align: left;">Адрес</th>
+                    <th style="padding: 1rem; text-align: left;">Дата регистрации</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 1rem;">{{ client.last_name }} {{ client.first_name }}</td>
+                    <td style="padding: 1rem;">{{ client.email }}</td>
+                    <td style="padding: 1rem;">{{ client.phone }}</td>
+                    <td style="padding: 1rem;">{{ client.address|default:"—" }}</td>
+                    <td style="padding: 1rem;">{{ client.created_at|date:"d.m.Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    {% if clients.has_other_pages %}
+    <div class="pagination">
+        {% if clients.has_previous %}
+        <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}">&laquo; Первая</a>
+        <a href="?page={{ clients.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Предыдущая</a>
+        {% endif %}
+        
+        <span class="current">
+            Страница {{ clients.number }} из {{ clients.paginator.num_pages }}
+        </span>
+        
+        {% if clients.has_next %}
+        <a href="?page={{ clients.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Следующая</a>
+        <a href="?page={{ clients.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}">Последняя &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+{% else %}
+    <div class="card">
+        <h2>Клиенты не найдены</h2>
+        <p>Попробуйте изменить параметры поиска.</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block content %}
+{{ block.super }}
+
+<div class="module" style="margin-top: 20px;">
+    <h2 style="background: #417690; color: white; padding: 10px; margin: 0;">🔗 Управление секретными ссылками</h2>
+    <div style="padding: 15px; background: white; border: 1px solid #ddd;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid #417690;">
+                <h3 style="margin-top: 0; color: #417690;">📋 Кнопка 1: Страница клиентов</h3>
+                <p style="color: #666; margin-bottom: 10px;">Создать секретную ссылку для доступа к странице клиентов. Ссылка будет иметь зашифрованный путь для защиты от несанкционированного доступа.</p>
+                <a href="{% url 'admin:salon_secretlink_add' %}?link_type=clients" 
+                   class="button" 
+                   style="display: inline-block; padding: 10px 20px; background: #417690; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;">
+                    ➕ Создать ссылку
+                </a>
+                <a href="{% url 'admin:salon_secretlink_changelist' %}?link_type__exact=clients" 
+                   style="display: inline-block; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 4px;">
+                    📋 Управлять ссылками
+                </a>
+            </div>
+            
+            <div style="padding: 15px; background: #f8f9fa; border-radius: 5px; border-left: 4px solid #417690;">
+                <h3 style="margin-top: 0; color: #417690;">💰 Кнопка 2: Страница продаж</h3>
+                <p style="color: #666; margin-bottom: 10px;">Создать секретную ссылку для доступа к странице продаж. Ссылка будет иметь зашифрованный путь для защиты конфиденциальной информации.</p>
+                <a href="{% url 'admin:salon_secretlink_add' %}?link_type=sales" 
+                   class="button" 
+                   style="display: inline-block; padding: 10px 20px; background: #417690; color: white; text-decoration: none; border-radius: 4px; margin-right: 10px;">
+                    ➕ Создать ссылку
+                </a>
+                <a href="{% url 'admin:salon_secretlink_changelist' %}?link_type__exact=sales" 
+                   style="display: inline-block; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 4px;">
+                    📋 Управлять ссылками
+                </a>
+            </div>
+        </div>
+        
+        <div style="padding: 10px; background: #fff3cd; border-radius: 5px; border-left: 4px solid #ffc107; margin-bottom: 15px;">
+            <strong>💡 Подсказка:</strong> Для просмотра всех созданных ссылок перейдите в раздел <a href="{% url 'admin:salon_secretlink_changelist' %}">"Секретные ссылки"</a>
+        </div>
+    </div>
+</div>
+
+<div class="module" style="margin-top: 20px;">
+    <h2 style="background: #417690; color: white; padding: 10px; margin: 0;">⚙️ Редактирование контента сайта</h2>
+    <div style="padding: 15px; background: white; border: 1px solid #ddd;">
+        <div style="padding: 15px; background: #e7f3ff; border-radius: 5px; border-left: 4px solid #417690;">
+            <h3 style="margin-top: 0; color: #417690;">📝 Настройки сайта</h3>
+            <p style="color: #666; margin-bottom: 10px;">
+                Редактируйте тексты, заголовки, контакты и другую информацию, которая отображается на сайте. 
+                Все изменения сразу отобразятся на главной странице.
+            </p>
+            <a href="{% url 'admin:salon_sitesettings_change' 1 %}" 
+               class="button" 
+               style="display: inline-block; padding: 10px 20px; background: #417690; color: white; text-decoration: none; border-radius: 4px;">
+                ✏️ Редактировать контент сайта
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.button:hover {
+    background: #205067 !important;
+    opacity: 0.9;
+}
+</style>
+{% endblock %}
